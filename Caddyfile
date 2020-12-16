@@ -1,34 +1,27 @@
 # Learn how to configure the Mercure.rocks Hub on https://mercure.rocks/docs/hub/config
 {
     # Debug mode (disable it in production!)
-    debug
+    {$DEBUG}
     # HTTP/3 support
     experimental_http3
 }
 
-localhost
+{$SERVER_NAME:localhost}
 
 log
 
 route {
-    redir / /.well-known/mercure/ui/
-    encode gzip
+    encode zstd gzip
 
     mercure {
         # Transport to use (default to Bolt)
-        #transport_url bolt:///data/mercure.db
-        # Enable the demo endpoint (disable it in production!)        
-        demo
+        {$MERCURE_TRANSPORT_URL:bolt://mercure.db}
         # Publisher JWT key
-        publisher_jwt !ChangeMe!
+        publisher_jwt {$MERCURE_PUBLISHER_JWT_KEY:!ChangeMe!} {$MERCURE_PUBLISHER_JWT_ALG:HS256}
         # Subscriber JWT key
-        subscriber_jwt !ChangeMe!
-        # CORS
-        cors_origins *
-        # Allow anonymous subscribers (double-check that it's what you want)
-        anonymous
-        # Enable the subscription API (double-check that it's what you want)
-        subscriptions
+        subscriber_jwt {$MERCURE_SUBSCRIBER_JWT_KEY:!ChangeMe!} {$MERCURE_SUBSCRIBER_JWT_ALG:HS256}
+        # Extra directives
+        {$MERCURE_EXTRA_DIRECTIVES}
     }
 
     respond "Not Found" 404
